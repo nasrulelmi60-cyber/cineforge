@@ -29,11 +29,7 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       min-height: 100%;
@@ -45,13 +41,11 @@
       overflow-x: hidden;
     }
 
-    /* Scrollbar */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: var(--bg-900); }
     ::-webkit-scrollbar-thumb { background: #303042; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--amber); }
 
-    /* Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -72,11 +66,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-logo {
       width: 38px;
@@ -131,11 +121,7 @@
       50% { opacity: 0.35; }
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-400);
-      margin-top: 1px;
-    }
+    .brand-sub { font-size: 11px; color: var(--text-400); margin-top: 1px; }
 
     .top-actions {
       display: flex;
@@ -144,7 +130,28 @@
       flex-wrap: wrap;
     }
 
-    /* Buttons */
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-950);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 8px;
+    }
+
+    .api-bar input {
+      background: transparent;
+      border: none;
+      color: var(--text-100);
+      font-size: 11.5px;
+      width: 185px;
+      padding: 4px;
+      box-shadow: none;
+    }
+
+    .api-bar input:focus { box-shadow: none; }
+
     .btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -165,15 +172,8 @@
       user-select: none;
     }
 
-    .btn:hover:not(:disabled) {
-      border-color: #46465e;
-      background: #272736;
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:hover:not(:disabled) { border-color: #46465e; background: #272736; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-amber {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
@@ -205,17 +205,9 @@
       color: var(--amber-bright);
     }
 
-    .btn-amber-soft:hover:not(:disabled) {
-      background: rgba(245, 158, 11, 0.24);
-    }
+    .btn-amber-soft:hover:not(:disabled) { background: rgba(245, 158, 11, 0.24); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: var(--radius-sm); }
 
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 11px;
-      border-radius: var(--radius-sm);
-    }
-
-    /* Lang Switcher */
     .lang-pill {
       display: inline-flex;
       background: var(--bg-950);
@@ -236,12 +228,8 @@
       transition: 0.15s;
     }
 
-    .lang-pill button.active {
-      background: var(--amber);
-      color: #09090d;
-    }
+    .lang-pill button.active { background: var(--amber); color: #09090d; }
 
-    /* Main Grid Layout */
     .workspace {
       max-width: 1360px;
       margin: 0 auto;
@@ -253,19 +241,11 @@
     }
 
     @media (max-width: 980px) {
-      .workspace {
-        grid-template-columns: 1fr;
-        padding: 14px;
-      }
+      .workspace { grid-template-columns: 1fr; padding: 14px; }
     }
 
-    .col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .col-stack { display: flex; flex-direction: column; gap: 16px; }
 
-    /* Studio Card */
     .card {
       background: var(--bg-900);
       border: 1px solid var(--border);
@@ -308,7 +288,6 @@
       justify-content: center;
     }
 
-    /* Segmented Tabs */
     .seg-tabs {
       display: inline-flex;
       background: var(--bg-950);
@@ -336,7 +315,6 @@
       font-weight: 700;
     }
 
-    /* Form Controls */
     label.field-label {
       display: block;
       font-size: 12px;
@@ -345,7 +323,7 @@
       margin-bottom: 6px;
     }
 
-    textarea, select, input[type="text"], input[type="url"] {
+    textarea, select, input[type="text"], input[type="url"], input[type="password"] {
       width: 100%;
       background: var(--bg-950);
       border: 1px solid var(--border);
@@ -363,29 +341,15 @@
       box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 86px;
-      line-height: 1.55;
-    }
+    textarea { resize: vertical; min-height: 86px; line-height: 1.55; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
     @media (max-width: 600px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
-    /* Option Cards (Engine & Subject) */
     .choice-card {
       background: var(--bg-850);
       border: 1px solid var(--border);
@@ -397,9 +361,7 @@
       user-select: none;
     }
 
-    .choice-card:hover {
-      border-color: #46465e;
-    }
+    .choice-card:hover { border-color: #46465e; }
 
     .choice-card.active {
       background: var(--amber-dim);
@@ -408,29 +370,11 @@
       box-shadow: 0 0 14px rgba(245, 158, 11, 0.12);
     }
 
-    .choice-card .c-title {
-      font-size: 12px;
-      font-weight: 700;
-      display: block;
-    }
+    .choice-card .c-title { font-size: 12px; font-weight: 700; display: block; }
+    .choice-card .c-sub { font-size: 10px; color: var(--text-400); display: block; margin-top: 2px; }
+    .choice-card.active .c-sub { color: #fde68a; }
 
-    .choice-card .c-sub {
-      font-size: 10px;
-      color: var(--text-400);
-      display: block;
-      margin-top: 2px;
-    }
-
-    .choice-card.active .c-sub {
-      color: #fde68a;
-    }
-
-    /* Detail Chips */
-    .chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .chip {
       background: var(--bg-850);
@@ -448,23 +392,10 @@
       gap: 5px;
     }
 
-    .chip:hover {
-      border-color: #4a4a64;
-    }
+    .chip:hover { border-color: #4a4a64; }
+    .chip.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber-bright); }
 
-    .chip.active {
-      background: var(--amber-dim);
-      border-color: var(--amber);
-      color: var(--amber-bright);
-    }
-
-    /* Quick Preset Buttons */
-    .preset-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 
     .preset-btn {
       background: var(--bg-850);
@@ -477,13 +408,8 @@
       transition: 0.15s;
     }
 
-    .preset-btn:hover {
-      border-style: solid;
-      border-color: var(--amber);
-      color: var(--amber-bright);
-    }
+    .preset-btn:hover { border-style: solid; border-color: var(--amber); color: var(--amber-bright); }
 
-    /* Image Upload Dropzone */
     .dropzone {
       border: 2px dashed #343448;
       background: var(--bg-950);
@@ -500,11 +426,7 @@
       background: rgba(245, 158, 11, 0.04);
     }
 
-    .ref-preview-box {
-      position: relative;
-      display: inline-block;
-      max-width: 100%;
-    }
+    .ref-preview-box { position: relative; display: inline-block; max-width: 100%; }
 
     .ref-preview-box img {
       max-height: 210px;
@@ -530,7 +452,6 @@
       font-size: 13px;
     }
 
-    /* Output Boxes */
     .out-block {
       background: var(--bg-950);
       border: 1px solid var(--border);
@@ -539,9 +460,7 @@
       margin-bottom: 12px;
     }
 
-    .out-block:last-child {
-      margin-bottom: 0;
-    }
+    .out-block:last-child { margin-bottom: 0; }
 
     .out-head {
       display: flex;
@@ -580,13 +499,8 @@
       box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
     }
 
-    .editable-mono {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-300);
-    }
+    .editable-mono { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-300); }
 
-    /* Video Preview Player Box */
     .video-stage {
       position: relative;
       width: 100%;
@@ -650,7 +564,6 @@
       margin-bottom: 10px;
     }
 
-    /* History Drawer */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -703,7 +616,6 @@
       padding: 12px;
     }
 
-    /* Toast */
     .toast-box {
       position: fixed;
       bottom: 18px;
@@ -771,6 +683,13 @@
       </div>
 
       <div class="top-actions">
+        <!-- Input API Key Gratis -->
+        <div class="api-bar" title="Masukkan Gemini API Key dari Google AI Studio">
+          <span style="font-size:12px;">&#128273;</span>
+          <input type="password" id="gemini-api-key" placeholder="Tempel Gemini API Key (AIzaSy...)" />
+          <button type="button" class="btn btn-sm btn-amber" onclick="saveUserApiKey()">Simpan</button>
+        </div>
+
         <!-- UI Language Toggle -->
         <div class="lang-pill" title="Bahasa Antarmuka / UI Language">
           <button type="button" id="ui-lang-id" class="active" onclick="setUiLanguage('id')">ID</button>
@@ -1166,9 +1085,9 @@
     // =========================================================================
     window.onerror = function (msg) {
       try {
-        showToast("Peringatan sistem ditangani otomatis: " + String(msg).slice(0, 80), "warn");
+        showToast("Peringatan sistem: " + String(msg).slice(0, 80), "warn");
       } catch (_) {}
-      return true; // Prevent uncaught exception crash
+      return true;
     };
 
     window.addEventListener("unhandledrejection", function (event) {
@@ -1205,15 +1124,15 @@
     // =========================================================================
     // 2. APPLICATION STATE & I18N DICTIONARY
     // =========================================================================
-    const apiKey = ""; // Injected automatically at runtime if available
-    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const GEMINI_MODEL = "gemini-3.5-flash-lite";
     const HISTORY_KEY = "cineforge_vfx_history_v2";
+    const API_STORAGE_KEY = "cineforge_gemini_api_key";
 
     const state = {
       uiLang: "id",
-      mode: "t2v", // 't2v' | 'i2v'
+      mode: "t2v",
       targetEngine: "Google Veo",
-      subjectType: "human", // 'human' | 'animal'
+      subjectType: "human",
       refImageBase64: null,
       refImageMime: null,
       refImageDataUrl: null,
@@ -1221,7 +1140,7 @@
       videoBlob: null,
       videoUrl: null,
       videoExt: "webm",
-      videoOrigin: "none", // 'none' | 'simulation' | 'upload' | 'url'
+      videoOrigin: "none",
       isRenderingSim: false
     };
 
@@ -1370,11 +1289,30 @@
     // 3. INITIALIZATION
     // =========================================================================
     document.addEventListener("DOMContentLoaded", function () {
+      const savedKey = safeStorage.getItem(API_STORAGE_KEY);
+      if (savedKey) {
+        document.getElementById("gemini-api-key").value = savedKey;
+      }
       renderChips();
       setupDropzoneEvents();
       loadHistory();
       handleGenerateScriptAndPrompt(false, true);
     });
+
+    function saveUserApiKey() {
+      const val = (document.getElementById("gemini-api-key").value || "").trim();
+      if (val) {
+        safeStorage.setItem(API_STORAGE_KEY, val);
+        showToast("Gemini API Key tersimpan!", "success");
+      } else {
+        safeStorage.removeItem(API_STORAGE_KEY);
+        showToast("API Key dihapus (Mode Offline aktif).", "warn");
+      }
+    }
+
+    function getUserApiKey() {
+      return (document.getElementById("gemini-api-key").value || "").trim();
+    }
 
     function showToast(message, type) {
       const box = document.getElementById("toast-box");
@@ -1570,9 +1508,12 @@
     // 6. SAFE GEMINI API + AUTOMATIC OFFLINE CINEMATIC SYNTHESIS FALLBACK
     // =========================================================================
     async function callGeminiSafe(payload, timeoutMs) {
+      const key = getUserApiKey();
+      if (!key) throw new Error("API Key belum diisi");
+
       const controller = new AbortController();
       const timer = setTimeout(function () { controller.abort(); }, timeoutMs || 14000);
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + apiKey;
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent?key=" + encodeURIComponent(key);
 
       try {
         const res = await fetch(url, {
@@ -1638,7 +1579,6 @@
         ideaEl.value = prev ? prev + "\n\n[Analisis Foto]: " + result.trim() : result.trim();
         showToast("Analisis foto AI berhasil ditambahkan ke ide adegan!", "success");
       } catch (_) {
-        // Smart local fallback using loaded image dimensions & aspect ratio
         const img = document.getElementById("ref-img-thumb");
         const w = (img && img.naturalWidth) || 1280;
         const h = (img && img.naturalHeight) || 720;
@@ -1746,27 +1686,12 @@
         cfg.lighting + ", featuring " + cfg.camMotion + " at " + cfg.durationSec + ".";
 
       if (cfg.outputLang === "id-full") {
-        return {
-          master: masterId,
-          idScript: idScriptText,
-          negative: negativeText,
-          cameraNotes: cameraNotesId
-        };
+        return { master: masterId, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesId };
       }
       if (cfg.outputLang === "en-only") {
-        return {
-          master: masterEn,
-          idScript: idScriptText,
-          negative: negativeText,
-          cameraNotes: cameraNotesEn
-        };
+        return { master: masterEn, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesEn };
       }
-      return {
-        master: masterEn,
-        idScript: idScriptText,
-        negative: negativeText,
-        cameraNotes: cameraNotesId
-      };
+      return { master: masterEn, idScript: idScriptText, negative: negativeText, cameraNotes: cameraNotesId };
     }
 
     async function handleGenerateScriptAndPrompt(useAI, isSilentInit) {
@@ -1847,7 +1772,7 @@
       if (!isSilentInit) {
         saveCurrentToHistory(true);
         if (usedFallback) {
-          showToast("Script & Master Prompt disusun via Studio Engine Lokal (Siap pakai).", "success");
+          showToast("Disusun via Studio Engine Lokal (isi API Key di atas untuk AI penuh).", "success");
         } else {
           showToast("Script & Master Prompt berhasil dihasilkan!", "success");
         }
@@ -1902,18 +1827,13 @@
     }
 
     // =========================================================================
-    // 8. INTEGRATED VIDEO PREVIEW & DOWNLOAD STUDIO (CANVAS + MEDIARECORDER)
+    // 8. INTEGRATED VIDEO PREVIEW & DOWNLOAD STUDIO
     // =========================================================================
     function detectSupportedVideoMime() {
       if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
         return "";
       }
-      const types = [
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm",
-        "video/mp4"
-      ];
+      const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
       for (let i = 0; i < types.length; i++) {
         if (MediaRecorder.isTypeSupported(types[i])) return types[i];
       }
@@ -1955,7 +1875,7 @@
       const mime = detectSupportedVideoMime();
       const canvas = document.getElementById("sim-canvas");
       if (!mime || !canvas || typeof canvas.captureStream !== "function") {
-        showToast("Browser ini tidak mendukung perekaman MediaRecorder. Gunakan 'Muat File Video' atau 'Muat URL Video'.", "warn");
+        showToast("Browser ini tidak mendukung perekaman MediaRecorder.", "warn");
         return;
       }
 
@@ -1970,7 +1890,6 @@
       progFill.style.width = "0%";
       progPct.textContent = "0%";
 
-      // Set canvas resolution according to selected aspect ratio
       const aspect = document.getElementById("aspect-ratio").value;
       if (aspect === "9:16") {
         canvas.width = 720;
@@ -1989,7 +1908,6 @@
       const durationSec = 4;
       const totalFrames = fps * durationSec;
 
-      // Load uploaded reference image if present
       let refImg = null;
       if (state.refImageDataUrl) {
         refImg = new Image();
@@ -2032,7 +1950,6 @@
         const w = canvas.width;
         const h = canvas.height;
 
-        // Background gradient
         const bg = ctx.createLinearGradient(0, 0, w, h);
         bg.addColorStop(0, "#09090f");
         bg.addColorStop(0.55, "#171724");
@@ -2040,7 +1957,6 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // If reference photo exists, apply smooth Ken Burns dolly zoom & pan
         if (refImg && refImg.naturalWidth > 0) {
           const zoom = 1.03 + Math.sin(t * Math.PI) * 0.08;
           const panX = (t - 0.5) * (w * 0.04);
@@ -2061,7 +1977,6 @@
           ctx.restore();
         }
 
-        // Warm volumetric sunlight sweep
         const lightX = w * (0.25 + t * 0.5);
         const sun = ctx.createRadialGradient(lightX, h * 0.25, 10, lightX, h * 0.25, w * 0.55);
         sun.addColorStop(0, "rgba(245, 158, 11, 0.25)");
@@ -2070,7 +1985,6 @@
         ctx.fillStyle = sun;
         ctx.fillRect(0, 0, w, h);
 
-        // Floating atmospheric particles
         particles.forEach(function (p) {
           const px = (p.x + p.vx * f * 1.6) % w;
           const py = (p.y + p.vy * f * 1.6 + h) % h;
@@ -2080,12 +1994,10 @@
           ctx.fill();
         });
 
-        // Viewfinder frame guides
         ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
         ctx.lineWidth = 2;
         ctx.strokeRect(26, 26, w - 52, h - 52);
 
-        // Bottom HUD overlay
         ctx.fillStyle = "rgba(9, 9, 13, 0.72)";
         ctx.fillRect(26, h - 108, w - 52, 82);
 
