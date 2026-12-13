@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINEFORGE VFX — AI Video Cinematography & Photorealistic Prompt Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cinema: {
+                            950: '#09090b',
+                            900: '#101014',
+                            850: '#16161c',
+                            800: '#1e1e26',
+                            700: '#2a2a35',
+                            accent: '#f59e0b', // Amber cinematic gold
+                            accentHover: '#d97706',
+                            teal: '#14b8a6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar for studio aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #101014;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a35;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b;
+        }
+
+        /* Subtle viewfinder corner brackets */
+        .viewfinder-card {
+            position: relative;
+        }
+        .viewfinder-card::before, .viewfinder-card::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-color: rgba(245, 158, 11, 0.35);
+            pointer-events: none;
+        }
+        .viewfinder-card::before {
+            top: 8px;
+            left: 8px;
+            border-top: 1.5px solid;
+            border-left: 1.5px solid;
+        }
+        .viewfinder-card::after {
+            bottom: 8px;
+            right: 8px;
+            border-bottom: 1.5px solid;
+            border-right: 1.5px solid;
+        }
+
+        /* Custom checkbox pill transition */
+        .pill-checkbox:checked + label {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: #f59e0b;
+            color: #fbbf24;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.15);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .rec-dot {
+            animation: pulseGlow 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-cinema-950 text-zinc-200 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Studio Header -->
+    <header class="sticky top-0 z-40 bg-cinema-900/90 backdrop-blur-md border-b border-zinc-800/80 px-4 sm:px-6 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-cinema-950 font-bold shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-film text-base"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CINEFORGE <span class="text-amber-500">VFX</span></h1>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-red-500/10 text-red-400 border border-red-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500 rec-dot"></span> RAW PHOTOREAL ENGINE
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400">Director of Photography & VFX Prompt Architect (Veo • Kling • Hailuo)</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: History Drawer Trigger & Preset Quick Reset -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="resetForm()" class="px-3 py-2 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-zinc-300 text-xs font-medium border border-zinc-700/70 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-zinc-400"></i>
+                    <span class="hidden sm:inline">Reset Adegan</span>
+                </button>
+                <button type="button" onclick="toggleHistoryDrawer()" class="px-3.5 py-2 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-amber-400 text-xs font-semibold border border-amber-500/30 transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-clapperboard"></i>
+                    <span>Riwayat Adegan</span>
+                    <span id="history-count-badge" class="px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-amber-500/20 text-amber-300">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- LEFT COLUMN: Director Controls & Parameters (7 Cols on Desktop) -->
+        <div class="lg:col-span-7 space-y-5">
+
+            <!-- 1. Mode & Target AI Engine Selector -->
+            <section class="bg-cinema-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-mono font-bold">01</span>
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-200">Mode Produksi & Target AI</h2>
+                    </div>
+
+                    <!-- Mode Switcher (Text-to-Video vs Image-to-Video) -->
+                    <div class="inline-flex p-1 rounded-xl bg-cinema-950 border border-zinc-800 w-full sm:w-auto">
+                        <button type="button" id="btn-mode-t2v" onclick="setProductionMode('t2v')" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-cinema-950 shadow">
+                            <i class="fa-solid fa-align-left mr-1.5"></i>Text-to-Video
+                        </button>
+                        <button type="button" id="btn-mode-i2v" onclick="setProductionMode('i2v')" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white">
+                            <i class="fa-solid fa-image mr-1.5"></i>Image-to-Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Target Generator AI Pills -->
+                <div class="mb-4">
+                    <label class="block text-xs text-zinc-400 mb-2">Target Generator Video AI (Penyesuaian Struktur & Gaya Prompt)</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <input type="radio" name="targetEngine" id="engine-veo" value="Google Veo" class="hidden pill-checkbox" checked onchange="updateEngineHint()">
+                            <label for="engine-veo" class="cursor-pointer flex flex-col items-center justify-center p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 hover:border-zinc-700 transition text-center">
+                                <span class="text-xs font-bold">Google Veo</span>
+                                <span class="text-[10px] opacity-75 mt-0.5">Narasi Sinematik & Fisika</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="targetEngine" id="engine-kling" value="Kling AI" class="hidden pill-checkbox" onchange="updateEngineHint()">
+                            <label for="engine-kling" class="cursor-pointer flex flex-col items-center justify-center p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 hover:border-zinc-700 transition text-center">
+                                <span class="text-xs font-bold">Kling AI</span>
+                                <span class="text-[10px] opacity-75 mt-0.5">Mikro-Ekspresi & Kamera</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="targetEngine" id="engine-hailuo" value="Hailuo AI" class="hidden pill-checkbox" onchange="updateEngineHint()">
+                            <label for="engine-hailuo" class="cursor-pointer flex flex-col items-center justify-center p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 hover:border-zinc-700 transition text-center">
+                                <span class="text-xs font-bold">Hailuo AI</span>
+                                <span class="text-[10px] opacity-75 mt-0.5">Dinamika Gerak Tinggi</span>
+                            </label>
+                        </div>
+                    </div>
+                    <p id="engine-hint-text" class="text-[11px] text-amber-400/90 mt-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Google Veo: Mengutamakan alur deskripsi sinematik utuh, transisi gerakan fisika akurat, dan pencahayaan atmosferik.</span>
+                    </p>
+                </div>
+
+                <!-- Image-to-Video Upload & Gemini Vision Analyzer Panel (Hidden in T2V) -->
+                <div id="i2v-panel" class="hidden mt-4 pt-4 border-t border-zinc-800/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label class="text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera-retro text-amber-400"></i>
+                            <span>Gambar Referensi Frame Awal (Start Frame)</span>
+                        </label>
+                        <button type="button" id="btn-analyze-image" onclick="analyzeReferenceImageWithGemini()" disabled class="px-3 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-teal-300 border border-teal-500/30 text-xs font-medium transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Analisis Foto dengan AI</span>
+                        </button>
+                    </div>
+
+                    <div id="dropzone" onclick="document.getElementById('ref-image-input').click()" class="cursor-pointer border-2 border-dashed border-zinc-700 hover:border-amber-500/60 rounded-xl p-4 text-center bg-cinema-950/60 transition relative overflow-hidden">
+                        <input type="file" id="ref-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        
+                        <div id="upload-placeholder" class="py-3">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-zinc-500 mb-2"></i>
+                            <p class="text-xs text-zinc-300 font-medium">Klik untuk unggah atau seret foto referensi ke sini</p>
+                            <p class="text-[11px] text-zinc-500 mt-1">Mendukung JPG, PNG, WEBP. Wajah, pakaian & latar akan dipertahankan.</p>
+                        </div>
+
+                        <div id="image-preview-wrapper" class="hidden relative">
+                            <img id="image-preview" src="" alt="Preview Referensi" class="max-h-56 mx-auto rounded-lg object-contain border border-zinc-700 shadow-md">
+                            <button type="button" onclick="removeReferenceImage(event)" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600/90 hover:bg-red-500 text-white text-xs flex items-center justify-center shadow-lg transition" title="Hapus Gambar">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <div id="vision-status-badge" class="hidden mt-2 text-[11px] text-teal-300 bg-teal-950/80 border border-teal-500/30 rounded-lg px-2.5 py-1 inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>Analisis visual berhasil diisi ke deskripsi adegan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Raw Scene Idea & Subject Realism Presets -->
+            <section class="bg-cinema-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-mono font-bold">02</span>
+                        <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-200">Ide Adegan & Anatomi Realistis</h2>
+                    </div>
+                    <span class="text-[11px] text-zinc-500 font-mono">Anti-CGI Enforced</span>
+                </div>
+
+                <!-- Raw Scene Input -->
+                <div class="mb-4">
+                    <label for="raw-idea" class="block text-xs text-zinc-400 mb-1.5">Ide Mentah / Konsep Adegan (Bahasa Indonesia atau Inggris)</label>
+                    <textarea id="raw-idea" rows="3" placeholder="Contoh: Seorang kakek nelayan tua menatap cakrawala laut saat matahari terbit di atas perahu kayu, angin laut menerpa rambut putih dan jaket lusuhnya, lalu ia menghela napas pelan sambil tersenyum tipis..." class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/40 text-sm text-zinc-100 placeholder-zinc-600 p-3 outline-none transition"></textarea>
+                </div>
+
+                <!-- Subject Category Selector -->
+                <div class="mb-4">
+                    <label class="block text-xs text-zinc-400 mb-2">Kategori Subjek Utama</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <input type="radio" name="subjectType" id="sub-human" value="human" class="hidden pill-checkbox" checked onchange="renderRealismPresets()">
+                            <label for="sub-human" class="cursor-pointer flex items-center justify-center gap-2 p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 text-xs font-medium transition">
+                                <i class="fa-solid fa-user"></i>
+                                <span>Manusia Asli</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="subjectType" id="sub-animal" value="animal" class="hidden pill-checkbox" onchange="renderRealismPresets()">
+                            <label for="sub-animal" class="cursor-pointer flex items-center justify-center gap-2 p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 text-xs font-medium transition">
+                                <i class="fa-solid fa-paw"></i>
+                                <span>Hewan Asli</span>
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" name="subjectType" id="sub-both" value="both" class="hidden pill-checkbox" onchange="renderRealismPresets()">
+                            <label for="sub-both" class="cursor-pointer flex items-center justify-center gap-2 p-2.5 rounded-xl bg-cinema-850 border border-zinc-800 text-zinc-400 text-xs font-medium transition">
+                                <i class="fa-solid fa-users-viewfinder"></i>
+                                <span>Keduanya</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Realism & Anatomy Checkboxes -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs text-zinc-400">Detail Mikro-Realisme & Fisika Anatomi (Pilih sesuai kebutuhan)</label>
+                        <button type="button" onclick="toggleAllRealismPresets()" class="text-[11px] text-amber-400 hover:underline">Pilih / Hapus Semua</button>
+                    </div>
+                    <div id="realism-presets-container" class="flex flex-wrap gap-2">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Cinematography, Camera & Lens Specifications -->
+            <section class="bg-cinema-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-mono font-bold">03</span>
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-200">Sinematografi, Kamera & Lensa</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- Shot Type -->
+                    <div>
+                        <label for="shot-type" class="block text-xs text-zinc-400 mb-1.5">Jenis Bidikan (Shot Type)</label>
+                        <select id="shot-type" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="Medium close-up shot">Medium Close-Up (MCU - Fokus Ekspresi)</option>
+                            <option value="Extreme close-up on eyes and facial texture">Extreme Close-Up (ECU - Detail Mata/Pori)</option>
+                            <option value="Medium shot from waist up">Medium Shot (MS - Interaksi & Gestur)</option>
+                            <option value="Wide establishing cinematic shot">Wide Shot (WS - Subjek & Lingkungan Luas)</option>
+                            <option value="Over-the-shoulder cinematic shot">Over-The-Shoulder (OTS - Perspektif Dramatis)</option>
+                            <option value="Low-angle hero shot">Low-Angle Shot (Sudut Rendah Megah)</option>
+                        </select>
+                    </div>
+
+                    <!-- Camera Movement -->
+                    <div>
+                        <label for="camera-movement" class="block text-xs text-zinc-400 mb-1.5">Pergerakan Kamera (Camera Motion)</label>
+                        <select id="camera-movement" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="subtle organic handheld camera movement with natural micro-shakes">Handheld Organik (Natural & Dokumenter)</option>
+                            <option value="smooth Steadicam tracking shot following the subject">Smooth Tracking Shot (Steadicam Mengikuti)</option>
+                            <option value="slow cinematic dolly push-in towards the subject">Slow Dolly Push-In (Mendekat Perlahan)</option>
+                            <option value="slow orbital camera arc around the subject">Slow Orbital Arc (Melingkari Subjek)</option>
+                            <option value="locked-off tripod static shot with subtle subject motion">Static Tripod (Kamera Diam, Subjek Bergerak)</option>
+                            <option value="low-altitude drone tracking shot">Low Tracking Shot (Pergerakan Rendah Cepat)</option>
+                        </select>
+                    </div>
+
+                    <!-- Camera Body & Film Stock -->
+                    <div>
+                        <label for="camera-body" class="block text-xs text-zinc-400 mb-1.5">Sistem Kamera Cinema</label>
+                        <select id="camera-body" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="shot on ARRI Alexa Mini LF with authentic 35mm film grain">ARRI Alexa Mini LF (Warna Kulit Alami)</option>
+                            <option value="shot on RED V-Raptor 8K VV with crisp organic dynamic range">RED V-Raptor 8K VV (Detail Tajam & Kontras)</option>
+                            <option value="shot on Sony VENICE 2 cinema camera with natural color science">Sony VENICE 2 (Low-Light & Sinematik)</option>
+                            <option value="shot on Kodak Vision3 500T 35mm celluloid film">Kodak Vision3 500T 35mm (Tekstur Film Klasik)</option>
+                            <option value="shot on Panavision Millennium DXL2">Panavision Millennium DXL2 (Hollywood Feature)</option>
+                        </select>
+                    </div>
+
+                    <!-- Lens & Aperture -->
+                    <div>
+                        <label for="lens-spec" class="block text-xs text-zinc-400 mb-1.5">Lensa & Bukaan Diafragma (Aperture)</label>
+                        <select id="lens-spec" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="35mm prime lens at f/1.8 with shallow depth of field and natural optical bokeh">35mm Prime f/1.8 (Natural Wide & Bokeh Halus)</option>
+                            <option value="50mm cinema lens at f/1.4 with creamy background separation">50mm Cinema f/1.4 (Perspektif Mata Manusia)</option>
+                            <option value="85mm portrait telephoto lens at f/1.4 with compressed background">85mm Telephoto f/1.4 (Potret & Bokeh Kuat)</option>
+                            <option value="40mm anamorphic lens at f/2.0 with subtle horizontal lens flare and oval bokeh">40mm Anamorphic f/2.0 (Widescreen Layar Lebar)</option>
+                            <option value="100mm macro cinema lens at f/2.8">100mm Macro f/2.8 (Detail Ekstrem Hewan/Mata)</option>
+                        </select>
+                    </div>
+
+                    <!-- Frame Rate / Speed -->
+                    <div class="sm:col-span-2">
+                        <label for="frame-rate" class="block text-xs text-zinc-400 mb-1.5">Kecepatan Frame & Dinamika Waktu</label>
+                        <select id="frame-rate" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="24fps real-time cinematic motion with natural 180-degree shutter motion blur">24fps Real-Time (Gerak Film Bioskop Standar & Motion Blur Alami)</option>
+                            <option value="slow motion 60fps capturing subtle micro-movements smoothly">Slow Motion 60fps (Gerak Lambat Halus & Emosional)</option>
+                            <option value="high-speed 120fps dramatic slow motion">High-Speed 120fps (Detail Fisika & Partikel Terlihat Jelas)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Lighting & Atmosphere -->
+            <section class="bg-cinema-900 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs font-mono font-bold">04</span>
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-200">Pencahayaan & Atmosfer Lingkungan</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3">
+                    <div>
+                        <label for="lighting-style" class="block text-xs text-zinc-400 mb-1.5">Sumber Cahaya Utama (Key Lighting)</label>
+                        <select id="lighting-style" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="warm golden hour sunlight casting soft long shadows and a natural rim light">Golden Hour Sunlight (Cahaya Sore Hangat & Rim Light)</option>
+                            <option value="soft diffused overcast daylight with balanced natural shadows">Soft Overcast Daylight (Mendung Lembut & Akurat)</option>
+                            <option value="dramatic chiaroscuro window light with deep natural shadows">Natural Window Light (Kontras Dramatis Indoor)</option>
+                            <option value="moody blue hour twilight ambient light with warm practical lights">Blue Hour Twilight (Senja Biru & Lampu Hangat)</option>
+                            <option value="crisp midday natural sunlight with realistic specular highlights">Direct Midday Sunlight (Cahaya Siang Terang & Tajam)</option>
+                            <option value="atmospheric night lighting illuminated by moonlight and subtle practical street lamps">Natural Moonlight & Practical Lights (Malam Realistis)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="atmosphere-fx" class="block text-xs text-zinc-400 mb-1.5">Efek Atmosfer & Partikel Udara</label>
+                        <select id="atmosphere-fx" class="w-full rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-200 p-2.5 outline-none">
+                            <option value="subtle floating dust motes illuminated by volumetric light rays">Partikel Debu Tipis & Volumetric Rays</option>
+                            <option value="light morning mist and natural atmospheric haze in the background">Kabut Pagi Tipis (Atmospheric Depth)</option>
+                            <option value="gentle breeze carrying tiny airborne particles and moisture">Angin Sepoi-sepoi & Kelembapan Udara</option>
+                            <option value="fine sea spray and humid coastal air">Percikan Embun Laut & Udara Pesisir</option>
+                            <option value="clean crisp natural air with accurate light falloff">Udara Jernih Alami (Tanpa Kabut Berlebih)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action Generate Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button type="button" onclick="generatePromptRuleBased()" class="w-full py-3.5 px-4 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-zinc-100 font-semibold text-xs sm:text-sm border border-zinc-700 transition flex items-center justify-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-sliders text-amber-400"></i>
+                    <span>Susun Prompt Instan (Studio Engine)</span>
+                </button>
+                <button type="button" id="btn-ai-generate" onclick="generatePromptWithGeminiAI()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-cinema-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Generate Master Prompt (Gemini AI)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Structured Output Monitor (5 Cols on Desktop) -->
+        <div class="lg:col-span-5">
+            <div class="sticky top-20 space-y-4">
+                
+                <!-- Monitor Frame Header -->
+                <div class="bg-cinema-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xl viewfinder-card">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-zinc-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">DIRECTOR MONITOR OUTPUT</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="saveCurrentToHistory()" class="px-2.5 py-1.5 rounded-lg bg-cinema-800 hover:bg-zinc-800 text-zinc-300 text-[11px] font-medium border border-zinc-700 transition flex items-center gap-1" title="Simpan ke Riwayat">
+                                <i class="fa-solid fa-bookmark text-amber-400"></i>
+                                <span>Simpan</span>
+                            </button>
+                            <button type="button" onclick="copyAllOutput()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[11px] font-semibold border border-amber-500/40 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Salin Semua</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading Overlay inside Monitor -->
+                    <div id="ai-loading-indicator" class="hidden py-12 text-center space-y-3">
+                        <div class="inline-block w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+                        <p class="text-xs font-mono text-amber-400">Meracik komposisi lensa, fisika cahaya & mikro-anatomi...</p>
+                    </div>
+
+                    <!-- Structured 3-Part Output Container -->
+                    <div id="output-sections-wrapper" class="space-y-4">
+                        
+                        <!-- Section 1: [MASTER PROMPT] -->
+                        <div class="bg-cinema-950 border border-zinc-800/90 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-mono font-bold text-amber-400 tracking-wide">[MASTER PROMPT]</span>
+                                <button type="button" onclick="copySection('out-master-prompt', 'Master Prompt')" class="text-[11px] text-zinc-400 hover:text-amber-400 transition flex items-center gap-1 px-2 py-0.5 rounded bg-cinema-900 border border-zinc-800">
+                                    <i class="fa-regular fa-copy"></i> Salin
+                                </button>
+                            </div>
+                            <p id="out-master-prompt" contenteditable="true" class="text-xs sm:text-[13px] leading-relaxed text-zinc-100 font-normal outline-none focus:ring-1 focus:ring-amber-500/40 rounded p-1 min-h-[110px]">Medium close-up shot on ARRI Alexa Mini LF with a 35mm prime lens at f/1.8 shallow depth of field and natural optical bokeh, capturing an authentic elderly fisherman on a weathered wooden boat at sea. Natural skin pores, subtle facial wrinkles, fine silver hair strands gently blown by the ocean breeze, natural eye blink, and realistic folds in his worn canvas jacket move organically with his breathing. Warm golden hour sunlight casts soft long shadows and a cinematic rim light across his profile, illuminating tiny airborne sea spray particles, filmed at 24fps real-time with subtle organic handheld camera movement and authentic 35mm film grain.</p>
+                        </div>
+
+                        <!-- Section 2: [NEGATIVE PROMPT] -->
+                        <div class="bg-cinema-950 border border-zinc-800/90 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-mono font-bold text-rose-400 tracking-wide">[NEGATIVE PROMPT]</span>
+                                <button type="button" onclick="copySection('out-negative-prompt', 'Negative Prompt')" class="text-[11px] text-zinc-400 hover:text-rose-400 transition flex items-center gap-1 px-2 py-0.5 rounded bg-cinema-900 border border-zinc-800">
+                                    <i class="fa-regular fa-copy"></i> Salin
+                                </button>
+                            </div>
+                            <p id="out-negative-prompt" contenteditable="true" class="text-xs font-mono leading-relaxed text-zinc-400 outline-none focus:ring-1 focus:ring-rose-500/40 rounded p-1">cartoon, 3d render, cgi, unreal engine, animation, illustration, anime, plastic skin, airbrushed, hyper-smooth, deformed hands, extra limbs, distorted face, unnatural movement, morphing, flickering, blurry, watermark, text, low resolution, over-saturated</p>
+                        </div>
+
+                        <!-- Section 3: [ARAHAN KAMERA & GERAKAN] -->
+                        <div class="bg-cinema-950 border border-zinc-800/90 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-mono font-bold text-teal-400 tracking-wide">[ARAHAN KAMERA & GERAKAN]</span>
+                                <button type="button" onclick="copySection('out-camera-notes', 'Arahan Kamera')" class="text-[11px] text-zinc-400 hover:text-teal-400 transition flex items-center gap-1 px-2 py-0.5 rounded bg-cinema-900 border border-zinc-800">
+                                    <i class="fa-regular fa-copy"></i> Salin
+                                </button>
+                            </div>
+                            <p id="out-camera-notes" contenteditable="true" class="text-xs leading-relaxed text-zinc-300 outline-none focus:ring-1 focus:ring-teal-500/40 rounded p-1">Bidikan Medium Close-Up menggunakan kamera ARRI Alexa Mini LF dengan lensa 35mm f/1.8 untuk menghasilkan bokeh alami dan kedalaman ruang dangkal. Pencahayaan mengandalkan sinar matahari Golden Hour dari samping belakang sebagai rim light alami dengan partikel embun laut tipis. Pergerakan kamera handheld organik yang halus mengikuti napas subjek dan hembusan angin laut secara real-time 24fps.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Quick Anti-CGI Verification Badge -->
+                    <div class="mt-3 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                            <span>Filter Anti-CGI Aktif (Bebas istilah 3D/kartun)</span>
+                        </span>
+                        <span id="char-counter" class="font-mono">0 chars</span>
+                    </div>
+                </div>
+
+                <!-- NEW: Dedicated Video Preview & Download / Export Studio Panel -->
+                <div id="video-studio-panel" class="bg-cinema-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-2xl viewfinder-card">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-zinc-200">PRATINJAU & UNDUH VIDEO</h2>
+                        </div>
+                        <!-- Transparent Source Status Badge -->
+                        <span id="video-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono bg-zinc-800 text-zinc-300 border border-zinc-700">
+                            <i class="fa-solid fa-circle-dot text-zinc-400"></i>
+                            <span>Belum Ada Video (Prompt Only)</span>
+                        </span>
+                    </div>
+
+                    <!-- Transparent Clarification Banner -->
+                    <div class="mb-3.5 p-2.5 rounded-xl bg-cinema-950/90 border border-zinc-800/90 text-[11px] leading-relaxed text-zinc-400">
+                        <div class="flex items-start gap-2">
+                            <i class="fa-solid fa-circle-info text-amber-400 mt-0.5 shrink-0"></i>
+                            <div>
+                                <span class="text-zinc-200 font-medium">Status Render &amp; Sumber Video:</span>
+                                Render akhir dari generator eksternal seperti <span class="text-amber-300">Google Veo, Kling AI, atau Hailuo AI</span> diproses di platform masing-masing—Anda bisa menempelkan URL atau mengunggah file video hasil render ke sini untuk pratinjau dan unduh, atau merender <span class="text-teal-300">Pratinjau Motion Showreel Lokal</span> langsung di browser.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-tabs inside Video Studio -->
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-cinema-950 border border-zinc-800 mb-3.5 text-[11px]">
+                        <button type="button" id="vtab-render" onclick="switchVideoSourceTab('render')" class="py-1.5 px-2 rounded-lg font-semibold bg-amber-500 text-cinema-950 transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-clapperboard"></i>
+                            <span>Render Showreel</span>
+                        </button>
+                        <button type="button" id="vtab-upload" onclick="switchVideoSourceTab('upload')" class="py-1.5 px-2 rounded-lg font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-file-video"></i>
+                            <span>Unggah File</span>
+                        </button>
+                        <button type="button" id="vtab-url" onclick="switchVideoSourceTab('url')" class="py-1.5 px-2 rounded-lg font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-link"></i>
+                            <span>Tautan URL</span>
+                        </button>
+                    </div>
+
+                    <!-- Tab 1: Local Canvas + MediaRecorder Showreel Renderer -->
+                    <div id="vpanel-render" class="space-y-2.5 mb-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+                                <label for="showreel-duration" class="text-zinc-400">Durasi:</label>
+                                <select id="showreel-duration" class="rounded-lg bg-cinema-950 border border-zinc-800 text-zinc-200 text-[11px] px-2 py-1 outline-none focus:border-amber-500">
+                                    <option value="4">4 Detik (Cepat)</option>
+                                    <option value="6" selected>6 Detik (Standar)</option>
+                                    <option value="8">8 Detik (Sinematik)</option>
+                                </select>
+                            </div>
+                            <button type="button" id="btn-render-showreel" onclick="renderLocalMotionShowreel()" class="px-3 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 border border-teal-500/40 text-xs font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-play"></i>
+                                <span>Render Pratinjau Video</span>
+                            </button>
+                        </div>
+
+                        <!-- Progress bar during MediaRecorder capture -->
+                        <div id="render-progress-box" class="hidden space-y-1">
+                            <div class="flex justify-between text-[10px] font-mono text-teal-300">
+                                <span id="render-progress-label">Merekam frame sinematik (Canvas + MediaRecorder)...</span>
+                                <span id="render-progress-pct">0%</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-cinema-950 overflow-hidden border border-zinc-800">
+                                <div id="render-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-teal-400 w-0 transition-all duration-150"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Upload Existing Video File -->
+                    <div id="vpanel-upload" class="hidden space-y-2 mb-3.5">
+                        <label class="cursor-pointer flex flex-col items-center justify-center border border-dashed border-zinc-700 hover:border-amber-500/60 rounded-xl p-3 bg-cinema-950/70 transition text-center">
+                            <input type="file" id="video-file-input" accept="video/*" class="hidden" onchange="handleVideoFileUpload(event)">
+                            <i class="fa-solid fa-film text-lg text-amber-400 mb-1"></i>
+                            <span class="text-xs text-zinc-200 font-medium">Pilih file video lokal (MP4, WEBM, MOV)</span>
+                            <span id="uploaded-video-filename" class="text-[10px] text-zinc-500 mt-0.5">Belum ada file video dipilih</span>
+                        </label>
+                    </div>
+
+                    <!-- Tab 3: Load External Video URL -->
+                    <div id="vpanel-url" class="hidden space-y-2 mb-3.5">
+                        <div class="flex gap-2">
+                            <input type="url" id="external-video-url" placeholder="https://contoh.com/video-hasil-render.mp4" class="flex-1 rounded-xl bg-cinema-950 border border-zinc-800 focus:border-amber-500 text-xs text-zinc-100 placeholder-zinc-600 px-3 py-2 outline-none">
+                            <button type="button" onclick="loadVideoFromUrl()" class="px-3 py-2 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-amber-400 border border-zinc-700 text-xs font-semibold transition shrink-0">
+                                Muat Video
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-zinc-500">Mendukung tautan langsung file video (.mp4 / .webm) atau URL Blob/media yang dapat diakses browser.</p>
+                    </div>
+
+                    <!-- Offscreen/Preview Canvas used for local motion showreel rendering -->
+                    <canvas id="showreel-canvas" width="1280" height="720" class="hidden"></canvas>
+
+                    <!-- Main HTML5 Video Preview Player -->
+                    <div class="relative rounded-xl overflow-hidden bg-cinema-950 border border-zinc-800 mb-3">
+                        <video id="main-video-player" controls playsinline preload="metadata" class="w-full aspect-video object-contain bg-black"></video>
+                        <div id="video-empty-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-cinema-950/90 text-center p-4">
+                            <div class="w-11 h-11 rounded-full bg-cinema-850 border border-zinc-800 flex items-center justify-center text-amber-400 mb-2">
+                                <i class="fa-solid fa-video text-base"></i>
+                            </div>
+                            <p class="text-xs font-medium text-zinc-300">Pratinjau Video Siap Digunakan</p>
+                            <p class="text-[11px] text-zinc-500 mt-1 max-w-xs">Klik <span class="text-teal-300">Render Pratinjau Video</span> untuk membuat klip pratinjau lokal, atau unggah / muat URL video.</p>
+                        </div>
+                    </div>
+
+                    <!-- Video Metadata & Download Action Bar -->
+                    <div class="bg-cinema-950 border border-zinc-800/90 rounded-xl p-3 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 font-mono">
+                            <span id="video-meta-format"><i class="fa-solid fa-file-code text-zinc-500 mr-1"></i>Format: -</span>
+                            <span id="video-meta-size"><i class="fa-solid fa-hard-drive text-zinc-500 mr-1"></i>Ukuran: -</span>
+                            <span id="video-meta-res"><i class="fa-solid fa-expand text-zinc-500 mr-1"></i>Resolusi: -</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button type="button" id="btn-download-video" onclick="downloadCurrentVideo()" disabled class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 disabled:cursor-not-allowed text-cinema-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Unduh Video</span>
+                            </button>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="downloadPromptPackage('txt')" class="py-2.5 px-2.5 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-zinc-200 font-semibold text-xs border border-zinc-700 transition flex items-center justify-center gap-1.5" title="Unduh Paket Prompt (.TXT)">
+                                    <i class="fa-solid fa-file-lines text-amber-400"></i>
+                                    <span>.TXT</span>
+                                </button>
+                                <button type="button" onclick="downloadPromptPackage('json')" class="py-2.5 px-2.5 rounded-xl bg-cinema-800 hover:bg-zinc-800 text-zinc-200 font-semibold text-xs border border-zinc-700 transition flex items-center justify-center gap-1.5" title="Unduh Paket Prompt (.JSON)">
+                                    <i class="fa-solid fa-code text-teal-400"></i>
+                                    <span>.JSON</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Slide-Over History Drawer -->
+    <div id="history-backdrop" onclick="toggleHistoryDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="history-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-cinema-900 border-l border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-clapperboard text-amber-400"></i>
+                <h3 class="text-sm font-bold text-white">Riwayat Adegan & Storyboard</h3>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="clearAllHistory()" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-500/10 transition">
+                    Hapus Semua
+                </button>
+                <button type="button" onclick="toggleHistoryDrawer()" class="w-8 h-8 rounded-lg bg-cinema-800 text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div id="history-list-container" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- History items injected via JS -->
+        </div>
+    </aside>
+
+    <!-- Hidden textarea for reliable clipboard copying inside iframes -->
+    <textarea id="clipboard-helper" class="fixed -top-96 -left-96 opacity-0 pointer-events-none"></textarea>
+
+    <script>
+        // =========================================================================
+        // STATE & CONFIGURATION
+        // =========================================================================
+        const apiKey = ""; // Runtime environment automatically injects API key
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        let currentMode = "t2v"; // 't2v' or 'i2v'
+        let uploadedImageBase64 = null;
+        let uploadedImageMimeType = null;
+        let promptHistory = [];
+
+        // Video Studio State
+        let currentVideoBlob = null;
+        let currentVideoUrl = null;
+        let currentVideoMimeType = "";
+        let currentVideoExtension = "webm";
+        let currentVideoOrigin = "none"; // 'none' | 'local-render' | 'uploaded-file' | 'external-url'
+        let isRenderingShowreel = false;
+
+        // Realism presets categorized by subject type
+        const REALISM_PRESETS = {
+            human: [
+                { id: "h-pores", label: "Tekstur Pori Kulit Alami", en: "visible natural skin pores, subtle skin imperfections, and realistic subsurface scattering", checked: true },
+                { id: "h-hair", label: "Helai Rambut Tertiup Angin", en: "fine stray hair strands moving naturally in the gentle breeze", checked: true },
+                { id: "h-micro", label: "Ekspresi Mikro Wajah", en: "subtle authentic micro-expressions and natural facial muscle tension", checked: true },
+                { id: "h-blink", label: "Kedipan Mata & Catchlight", en: "natural involuntary eye blinks with realistic wet corneal light reflections", checked: true },
+                { id: "h-fabric", label: "Lipatan Pakaian Realistis", en: "organic fabric folds and heavy cloth physics reacting naturally to body movement", checked: true },
+                { id: "h-breath", label: "Gerak Napas & Bahu Alami", en: "subtle chest and shoulder movement synchronized with natural breathing", checked: false }
+            ],
+            animal: [
+                { id: "a-fur", label: "Helai Bulu / Sisik Bergerak", en: "individual fur strands or textured scales rippling organically with wind and motion", checked: true },
+                { id: "a-eyes", label: "Pantulan Cahaya Bola Mata", en: "deep lifelike animal eyes with accurate environmental light reflections", checked: true },
+                { id: "a-muscle", label: "Gerakan Otot Anatomis", en: "anatomically accurate muscle flexion beneath the skin during natural movement", checked: true },
+                { id: "a-whiskers", label: "Kumis / Telinga Responsif", en: "subtle twitching of ears and fine whiskers reacting to surroundings", checked: true },
+                { id: "a-behavior", label: "Perilaku Liar / Alami", en: "unscripted authentic animal instincts and natural weight distribution", checked: true }
+            ]
+        };
+
+        // Banned anti-CGI keywords to sanitize from Master Prompt
+        const BANNED_CGI_WORDS = [
+            "3d render", "3d", "unreal engine", "octane render", "cartoon", "anime",
+            "illustration", "hyper-smooth", "cgi", "digital painting", "stylized", "pixar"
+        ];
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        window.onload = function () {
+            renderRealismPresets();
+            loadHistoryFromStorage();
+            updateCharCount();
+
+            // Listen for manual edits on output fields to update character counter
+            document.getElementById("out-master-prompt").addEventListener("input", updateCharCount);
+        };
+
+        // =========================================================================
+        // UI INTERACTION & CONTROLS
+        // =========================================================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const colors = {
+                success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+                error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+                info: "bg-cinema-850/95 border-amber-500/50 text-amber-200"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-triangle-exclamation text-rose-400",
+                info: "fa-clapperboard text-amber-400"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function setProductionMode(mode) {
+            currentMode = mode;
+            const btnT2V = document.getElementById("btn-mode-t2v");
+            const btnI2V = document.getElementById("btn-mode-i2v");
+            const i2vPanel = document.getElementById("i2v-panel");
+
+            if (mode === "t2v") {
+                btnT2V.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-cinema-950 shadow";
+                btnI2V.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white";
+                i2vPanel.classList.add("hidden");
+            } else {
+                btnI2V.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-cinema-950 shadow";
+                btnT2V.className = "flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-zinc-400 hover:text-white";
+                i2vPanel.classList.remove("hidden");
+            }
+        }
+
+        function updateEngineHint() {
+            const engine = document.querySelector('input[name="targetEngine"]:checked').value;
+            const hintEl = document.getElementById("engine-hint-text");
+            const hints = {
+                "Google Veo": "Google Veo: Mengutamakan alur deskripsi sinematik utuh, transisi gerakan fisika akurat, dan pencahayaan atmosferik.",
+                "Kling AI": "Kling AI: Memfokuskan detail mikro-ekspresi wajah, konsistensi tekstur kulit/bulu, dan kontrol pergerakan lensa halus.",
+                "Hailuo AI": "Hailuo AI: Menekankan dinamika gerak subjek yang ekspresif, interaksi lingkungan, dan kontinuitas aksi yang natural."
+            };
+            hintEl.querySelector("span").textContent = hints[engine];
+        }
+
+        function renderRealismPresets() {
+            const subjectType = document.querySelector('input[name="subjectType"]:checked').value;
+            const container = document.getElementById("realism-presets-container");
+            container.innerHTML = "";
+
+            let list = [];
+            if (subjectType === "human") list = REALISM_PRESETS.human;
+            else if (subjectType === "animal") list = REALISM_PRESETS.animal;
+            else list = [...REALISM_PRESETS.human, ...REALISM_PRESETS.animal];
+
+            list.forEach(item => {
+                const wrapper = document.createElement("div");
+                wrapper.innerHTML = `
+                    <input type="checkbox" id="${item.id}" value="${item.en}" class="hidden pill-checkbox realism-item" ${item.checked ? "checked" : ""}>
+                    <label for="${item.id}" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cinema-850 border border-zinc-800 text-zinc-400 hover:border-zinc-700 text-xs transition select-none">
+                        <i class="fa-solid fa-check text-[10px]"></i>
+                        <span>${item.label}</span>
+                    </label>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function toggleAllRealismPresets() {
+            const items = document.querySelectorAll(".realism-item");
+            const allChecked = Array.from(items).every(cb => cb.checked);
+            items.forEach(cb => cb.checked = !allChecked);
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById("out-master-prompt").innerText.trim();
+            document.getElementById("char-counter").textContent = `${text.length} chars`;
+        }
+
+        function resetForm() {
+            document.getElementById("raw-idea").value = "";
+            removeReferenceImage();
+            document.getElementById("sub-human").checked = true;
+            renderRealismPresets();
+            showToast("Form adegan telah direset.", "info");
+        }
+
+        // =========================================================================
+        // IMAGE UPLOAD & PREVIEW (IMAGE-TO-VIDEO)
+        // =========================================================================
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                showToast("Harap pilih file gambar yang valid (JPG/PNG/WEBP).", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                uploadedImageMimeType = file.type;
+                uploadedImageBase64 = dataUrl.split(",")[1];
+
+                document.getElementById("image-preview").src = dataUrl;
+                document.getElementById("upload-placeholder").classList.add("hidden");
+                document.getElementById("image-preview-wrapper").classList.remove("hidden");
+                document.getElementById("vision-status-badge").classList.add("hidden");
+                document.getElementById("btn-analyze-image").disabled = false;
+
+                showToast("Gambar referensi siap digunakan.", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeReferenceImage(event) {
+            if (event) event.stopPropagation();
+            uploadedImageBase64 = null;
+            uploadedImageMimeType = null;
+            document.getElementById("ref-image-input").value = "";
+            document.getElementById("image-preview").src = "";
+            document.getElementById("upload-placeholder").classList.remove("hidden");
+            document.getElementById("image-preview-wrapper").classList.add("hidden");
+            document.getElementById("btn-analyze-image").disabled = true;
+        }
+
+        // =========================================================================
+        // GEMINI API INTEGRATION (WITH EXPONENTIAL BACKOFF)
+        // =========================================================================
+        async function fetchGeminiWithRetry(payload, maxRetries = 4) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Empty model response");
+                    return text;
+                } catch (err) {
+                    if (attempt === maxRetries) {
+                        throw err;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 1. Analyze Reference Image using Gemini Vision
+        async function analyzeReferenceImageWithGemini() {
+            if (!uploadedImageBase64) {
+                showToast("Unggah foto referensi terlebih dahulu.", "error");
+                return;
+            }
+
+            const btn = document.getElementById("btn-analyze-image");
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Menganalisis...</span>`;
+
+            try {
+                const visionPrompt = `Anda adalah Direktur Sinematografi dan VFX. Analisis foto referensi ini secara detail dalam Bahasa Indonesia untuk kebutuhan pembuatan video AI Image-to-Video. Deskripsikan: 1) Subjek utama (ciri wajah, usia, rambut/bulu, ekspresi, tekstur kulit/pakaian), 2) Pencahayaan dan latar belakang saat ini, 3) Saran gerakan lanjutan yang sangat natural dan realistis agar foto ini hidup seperti rekaman film sungguhan. Tulis dalam 1 paragraf padat dan jelas tanpa basa-basi.`;
+
+                const payload = {
+                    contents: [{
+                        role: "user",
+                        parts: [
+                            { text: visionPrompt },
+                            {
+                                inlineData: {
+                                    mimeType: uploadedImageMimeType || "image/png",
+                                    data: uploadedImageBase64
+                                }
+                            }
+                        ]
+                    }]
+                };
+
+                const analysisResult = await fetchGeminiWithRetry(payload);
+                const rawIdeaField = document.getElementById("raw-idea");
+                const existingIdea = rawIdeaField.value.trim();
+
+                rawIdeaField.value = existingIdea
+                    ? `${existingIdea}\n\n[Detail Referensi Visual]: ${analysisResult.trim()}`
+                    : analysisResult.trim();
+
+                document.getElementById("vision-status-badge").classList.remove("hidden");
+                showToast("Foto berhasil dianalisis oleh Gemini AI!", "success");
+            } catch (error) {
+                showToast("Gagal menganalisis gambar. Silakan coba lagi.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        }
+
+        // 2. Smart Master Prompt Generation via Gemini AI
+        async function generatePromptWithGeminiAI() {
+            const rawIdea = document.getElementById("raw-idea").value.trim();
+            if (!rawIdea && !uploadedImageBase64) {
+                showToast("Masukkan ide adegan atau unggah foto referensi terlebih dahulu.", "error");
+                document.getElementById("raw-idea").focus();
+                return;
+            }
+
+            const params = collectFormParameters();
+            const loadingEl = document.getElementById("ai-loading-indicator");
+            const wrapperEl = document.getElementById("output-sections-wrapper");
+            const genBtn = document.getElementById("btn-ai-generate");
+
+            loadingEl.classList.remove("hidden");
+            wrapperEl.classList.add("opacity-30", "pointer-events-none");
+            genBtn.disabled = true;
+
+            try {
+                const systemInstruction = `You are a world-class Cinematography Director and Visual Effects (VFX) Supervisor specializing in 100% photorealistic live-action AI video generation (Google Veo, Kling AI, Hailuo AI) for real human and real animal subjects.
+
+STRICT RULES:
+1. Realistic Anatomy & Subject:
+   - Humans: Describe natural skin pores, fine stray hair strands blowing in the wind, subtle facial micro-expressions, natural eye blinks with corneal catchlights, and realistic cloth folds moving with physics.
+   - Animals: Describe individual fur strands or scales moving naturally with wind/motion, light reflections on eyeballs, anatomically accurate muscle movement, and natural animal behavior.
+2. Cinematography & Camera: Integrate the exact shot type, camera movement, cinema camera body, lens focal length/aperture, and frame rate specified by the user.
+3. Lighting & Atmosphere: Use natural lighting with accurate shadows and subtle airborne particles/atmosphere.
+4. Motion Dynamics:
+   - If mode is Image-to-Video: Explicitly instruct to preserve exact facial identity, clothing, and background from the reference image while animating smooth, natural continuation motion.
+   - If mode is Text-to-Video: Build the scene from start to finish with seamless real-world physics.
+5. STRICT ANTI-CGI BAN: NEVER use words like "3d render", "unreal engine", "cartoon", "illustration", "hyper-smooth", "cgi", or "animation" inside the Master Prompt.
+6. Return ONLY valid JSON matching the requested schema.`;
+
+                const userPromptText = `Create a photorealistic Master Video Prompt using these production parameters:
+- Production Mode: ${params.mode === "i2v" ? "Image-to-Video (preserve reference identity, wardrobe, and environment, animate smooth natural motion)" : "Text-to-Video (complete realistic live-action scene)"}
+- Target Video Generator: ${params.targetEngine}
+- Subject Category: ${params.subjectLabel}
+- Raw Scene Concept: ${rawIdea || "Animate the provided reference image naturally with subtle lifelike motion"}
+- Selected Realism & Anatomy Details: ${params.realismDetails.join(", ")}
+- Shot Type: ${params.shotType}
+- Camera Movement: ${params.cameraMovement}
+- Cinema Camera: ${params.cameraBody}
+- Lens & Aperture: ${params.lensSpec}
+- Frame Rate & Speed: ${params.frameRate}
+- Lighting: ${params.lightingStyle}
+- Atmosphere: ${params.atmosphereFx}`;
+
+                const parts = [{ text: userPromptText }];
+                if (params.mode === "i2v" && uploadedImageBase64) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: uploadedImageMimeType || "image/png",
+                            data: uploadedImageBase64
+                        }
+                    });
+                }
+
+                const payload = {
+                    contents: [{ role: "user", parts: parts }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                masterPrompt: {
+                                    type: "STRING",
+                                    description: "One dense, highly descriptive English paragraph ready to paste into the AI video generator. Zero banned CGI words."
+                                },
+                                negativePrompt: {
+                                    type: "STRING",
+                                    description: "Comma-separated list of artifacts and CGI styles to avoid."
+                                },
+                                cameraAndMotionNotesId: {
+                                    type: "STRING",
+                                    description: "Concise summary in Indonesian explaining the camera angle, lens, lighting, and movement focus."
+                                }
+                            },
+                            required: ["masterPrompt", "negativePrompt", "cameraAndMotionNotesId"]
+                        }
+                    }
+                };
+
+                const rawJsonText = await fetchGeminiWithRetry(payload);
+                const parsed = JSON.parse(rawJsonText);
+
+                const cleanMaster = sanitizeAntiCGI(parsed.masterPrompt);
+                applyOutputToMonitor(cleanMaster, parsed.negativePrompt, parsed.cameraAndMotionNotesId);
+                saveCurrentToHistory(true);
+                showToast(`Master Prompt (${params.targetEngine}) berhasil dibuat!`, "success");
+            } catch (error) {
+                // Fallback automatically to instant deterministic studio engine if API fails
+                generatePromptRuleBased(true);
+                showToast("Menggunakan Studio Engine lokal untuk menyusun prompt.", "info");
+            } finally {
+                loadingEl.classList.add("hidden");
+                wrapperEl.classList.remove("opacity-30", "pointer-events-none");
+                genBtn.disabled = false;
+            }
+        }
+
+        // =========================================================================
+        // DETERMINISTIC STUDIO ENGINE (INSTANT OFFLINE/RULE-BASED GENERATOR)
+        // =========================================================================
+        function collectFormParameters() {
+            const targetEngine = document.querySelector('input[name="targetEngine"]:checked').value;
+            const subjectType = document.querySelector('input[name="subjectType"]:checked').value;
+            const subjectLabels = {
+                human: "Real Human Subject",
+                animal: "Real Animal Subject",
+                both: "Real Human and Real Animal Interaction"
+            };
+
+            const realismDetails = Array.from(document.querySelectorAll(".realism-item:checked")).map(el => el.value);
+
+            return {
+                mode: currentMode,
+                targetEngine,
+                subjectType,
+                subjectLabel: subjectLabels[subjectType],
+                rawIdea: document.getElementById("raw-idea").value.trim(),
+                realismDetails,
+                shotType: document.getElementById("shot-type").value,
+                cameraMovement: document.getElementById("camera-movement").value,
+                cameraBody: document.getElementById("camera-body").value,
+                lensSpec: document.getElementById("lens-spec").value,
+                frameRate: document.getElementById("frame-rate").value,
+                lightingStyle: document.getElementById("lighting-style").value,
+                atmosphereFx: document.getElementById("atmosphere-fx").value
+            };
+        }
+
+        function sanitizeAntiCGI(text) {
+            let clean = text;
+            BANNED_CGI_WORDS.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, "gi");
+                clean = clean.replace(regex, "authentic live-action");
+            });
+            return clean.replace(/\s+/g, " ").trim();
+        }
+
+        function generatePromptRuleBased(isFallback = false) {
+            const p = collectFormParameters();
+            const sceneCore = p.rawIdea
+                ? p.rawIdea
+                : "an authentic real-world subject captured in a candid, emotionally resonant moment";
+
+            const modePrefix = p.mode === "i2v"
+                ? "Maintaining exact facial features, clothing textures, and background continuity from the reference frame, animate smooth and natural real-world motion:"
+                : "Authentic live-action cinema footage:";
+
+            const realismClause = p.realismDetails.length > 0
+                ? `Featuring ${p.realismDetails.join(", ")}.`
+                : "Featuring authentic physical textures, natural muscle movement, and real-world physics.";
+
+            const engineTail = {
+                "Google Veo": "Seamless physical continuity and realistic environmental interaction throughout the entire take.",
+                "Kling AI": "High-precision facial micro-dynamics, consistent texture fidelity, and steady optical lens perspective.",
+                "Hailuo AI": "Fluid organic subject momentum, responsive natural weight, and lifelike environmental reaction."
+            }[p.targetEngine];
+
+            const masterPrompt = sanitizeAntiCGI(
+                `${modePrefix} ${p.shotType}, ${p.cameraBody} paired with a ${p.lensSpec}, capturing ${sceneCore}. ${realismClause} Illuminated by ${p.lightingStyle} with ${p.atmosphereFx} and accurate natural shadows. Filmed with ${p.cameraMovement} at ${p.frameRate}. ${engineTail}`
+            );
+
+            const negativePrompt = "cartoon, 3d render, cgi, unreal engine, animation, illustration, anime, plastic skin, airbrushed, hyper-smooth, deformed hands, extra limbs, distorted eyes, unnatural movement, morphing, flickering, blurry, watermark, text, low resolution";
+
+            const modeIndo = p.mode === "i2v"
+                ? "Mode Image-to-Video (mempertahankan konsistensi wajah, pakaian, dan latar gambar referensi dengan gerakan lanjutan halus)."
+                : "Mode Text-to-Video (membangun adegan live-action utuh dengan fisika dunia nyata).";
+
+            const cameraNotes = `${modeIndo} Menggunakan ${p.shotType} dengan spesifikasi ${p.cameraBody} dan ${p.lensSpec}. Pencahayaan diatur dengan ${p.lightingStyle} serta atmosfer ${p.atmosphereFx}. Gerakan kamera menerapkan ${p.cameraMovement} pada ${p.frameRate}, dioptimalkan khusus untuk ${p.targetEngine}.`;
+
+            applyOutputToMonitor(masterPrompt, negativePrompt, cameraNotes);
+            saveCurrentToHistory(true);
+
+            if (!isFallback) {
+                showToast(`Prompt instan disusun untuk ${p.targetEngine}!`, "success");
+            }
+        }
+
+        function applyOutputToMonitor(master, negative, notes) {
+            document.getElementById("out-master-prompt").innerText = master;
+            document.getElementById("out-negative-prompt").innerText = negative;
+            document.getElementById("out-camera-notes").innerText = notes;
+            updateCharCount();
+        }
+
+        // =========================================================================
+        // CLIPBOARD FUNCTIONS (IFRAME-SAFE document.execCommand)
+        // =========================================================================
+        function copyTextSafe(text, label) {
+            const helper = document.getElementById("clipboard-helper");
+            helper.value = text;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                showToast(`${label} berhasil disalin ke clipboard!`, "success");
+            } catch (err) {
+                showToast("Gagal menyalin teks.", "error");
+            }
+        }
+
+        function copySection(elementId, label) {
+            const text = document.getElementById(elementId).innerText.trim();
+            copyTextSafe(text, label);
+        }
+
+        function copyAllOutput() {
+            const master = document.getElementById("out-master-prompt").innerText.trim();
+            const negative = document.getElementById("out-negative-prompt").innerText.trim();
+            const notes = document.getElementById("out-camera-notes").innerText.trim();
+
+            const formattedAll = `[MASTER PROMPT]\n${master}\n\n[NEGATIVE PROMPT]\n${negative}\n\n[ARAHAN KAMERA & GERAKAN]\n${notes}`;
+            copyTextSafe(formattedAll, "Seluruh Output Format");
+        }
+
+        // =========================================================================
+        // VIDEO PREVIEW, CANVAS + MEDIARECORDER SHOWREEL & DOWNLOAD STUDIO
+        // =========================================================================
+        function switchVideoSourceTab(tab) {
+            const tabs = ["render", "upload", "url"];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`vtab-${t}`);
+                const panel = document.getElementById(`vpanel-${t}`);
+                if (t === tab) {
+                    btn.className = "py-1.5 px-2 rounded-lg font-semibold bg-amber-500 text-cinema-950 transition flex items-center justify-center gap-1";
+                    panel.classList.remove("hidden");
+                } else {
+                    btn.className = "py-1.5 px-2 rounded-lg font-medium text-zinc-400 hover:text-white transition flex items-center justify-center gap-1";
+                    panel.classList.add("hidden");
+                }
+            });
+        }
+
+        function updateVideoStatusUI({ origin, formatText, sizeText, resText, enableDownload }) {
+            currentVideoOrigin = origin;
+            const badge = document.getElementById("video-source-badge");
+            const downloadBtn = document.getElementById("btn-download-video");
+            const overlay = document.getElementById("video-empty-overlay");
+
+            const badgeConfigs = {
+                "none": {
+                    cls: "bg-zinc-800 text-zinc-300 border-zinc-700",
+                    icon: "fa-circle-dot text-zinc-400",
+                    label: "Belum Ada Video (Prompt Only)"
+                },
+                "local-render": {
+                    cls: "bg-teal-500/15 text-teal-300 border-teal-500/40",
+                    icon: "fa-clapperboard text-teal-400",
+                    label: "Render Lokal Browser (Showreel)"
+                },
+                "uploaded-file": {
+                    cls: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+                    icon: "fa-file-video text-amber-400",
+                    label: "File Video Lokal Diunggah"
+                },
+                "external-url": {
+                    cls: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+                    icon: "fa-link text-sky-400",
+                    label: "Video dari Tautan Eksternal"
+                }
+            };
+
+            const cfg = badgeConfigs[origin] || badgeConfigs["none"];
+            badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono border ${cfg.cls}`;
+            badge.innerHTML = `<i class="fa-solid ${cfg.icon}"></i><span>${cfg.label}</span>`;
+
+            if (formatText) document.getElementById("video-meta-format").innerHTML = `<i class="fa-solid fa-file-code text-zinc-500 mr-1"></i>Format: ${formatText}`;
+            if (sizeText) document.getElementById("video-meta-size").innerHTML = `<i class="fa-solid fa-hard-drive text-zinc-500 mr-1"></i>Ukuran: ${sizeText}`;
+            if (resText) document.getElementById("video-meta-res").innerHTML = `<i class="fa-solid fa-expand text-zinc-500 mr-1"></i>Resolusi: ${resText}`;
+
+            downloadBtn.disabled = !enableDownload;
+            if (enableDownload) {
+                overlay.classList.add("hidden");
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes <= 0) return "Tidak diketahui";
+            const units = ["B", "KB", "MB", "GB"];
+            const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+            return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+        }
+
+        function revokePreviousObjectUrl() {
+            if (currentVideoUrl && currentVideoUrl.startsWith("blob:")) {
+                URL.revokeObjectURL(currentVideoUrl);
+            }
+        }
+
+        function getSupportedRecorderMimeType() {
+            const candidates = [
+                "video/webm;codecs=vp9",
+                "video/webm;codecs=vp8",
+                "video/webm",
+                "video/mp4"
+            ];
+            if (typeof MediaRecorder === "undefined") return "";
+            for (const mime of candidates) {
+                if (MediaRecorder.isTypeSupported(mime)) return mime;
+            }
+            return "";
+        }
+
+        async function renderLocalMotionShowreel() {
+            if (isRenderingShowreel) return;
+
+            const mimeType = getSupportedRecorderMimeType();
+            if (!mimeType || typeof HTMLCanvasElement.prototype.captureStream !== "function") {
+                showToast("Browser tidak mendukung perekaman video Canvas (MediaRecorder).", "error");
+                return;
+            }
+
+            isRenderingShowreel = true;
+            const renderBtn = document.getElementById("btn-render-showreel");
+            const progressBox = document.getElementById("render-progress-box");
+            const progressLabel = document.getElementById("render-progress-label");
+            const progressPct = document.getElementById("render-progress-pct");
+            const progressBar = document.getElementById("render-progress-bar");
+            const canvas = document.getElementById("showreel-canvas");
+            const ctx = canvas.getContext("2d");
+
+            const durationSec = parseInt(document.getElementById("showreel-duration").value, 10) || 6;
+            const fps = 30;
+            const totalFrames = durationSec * fps;
+            const params = collectFormParameters();
+            const rawIdea = params.rawIdea || "Sinema Fotorealistik — Pratinjau Gerak & Pencahayaan";
+
+            // Optional reference image for subtle Ken Burns motion in I2V mode
+            let refImgElement = null;
+            const previewImgEl = document.getElementById("image-preview");
+            if (params.mode === "i2v" && previewImgEl && previewImgEl.src && !document.getElementById("image-preview-wrapper").classList.contains("hidden")) {
+                refImgElement = new Image();
+                refImgElement.src = previewImgEl.src;
+                await new Promise(resolve => {
+                    if (refImgElement.complete) resolve();
+                    else {
+                        refImgElement.onload = resolve;
+                        refImgElement.onerror = resolve;
+                    }
+                });
+            }
+
+            // Pre-generate realistic atmospheric dust/light particles
+            const particles = Array.from({ length: 42 }, (_, idx) => ({
+                x: ((idx * 197) % canvas.width),
+                y: ((idx * 131) % canvas.height),
+                r: 1.2 + (idx % 3) * 0.9,
+                vx: 0.25 + (idx % 5) * 0.12,
+                vy: -0.15 + (idx % 4) * 0.08,
+                alpha: 0.18 + (idx % 6) * 0.08
+            }));
+
+            renderBtn.disabled = true;
+            renderBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i><span>Merekam...</span>`;
+            progressBox.classList.remove("hidden");
+            progressLabel.textContent = "Merekam sekuens pratinjau sinematik...";
+
+            const stream = canvas.captureStream(fps);
+            const recorder = new MediaRecorder(stream, { mimeType });
+            const chunks = [];
+
+            recorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+
+            const recordingDonePromise = new Promise((resolve) => {
+                recorder.onstop = () => resolve();
+            });
+
+            recorder.start();
+
+            let frame = 0;
+            const frameIntervalMs = 1000 / fps;
+
+            function drawFrame(tNorm) {
+                const w = canvas.width;
+                const h = canvas.height;
+
+                // 1. Cinematic atmospheric gradient background
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, "#09090b");
+                grad.addColorStop(0.55, "#16161f");
+                grad.addColorStop(1, "#1f160c");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // 2. Render reference image with smooth dolly zoom & pan if available
+                if (refImgElement && refImgElement.naturalWidth > 0) {
+                    const scale = 1.04 + Math.sin(tNorm * Math.PI) * 0.07;
+                    const panX = (tNorm - 0.5) * 48;
+                    const panY = Math.cos(tNorm * Math.PI * 2) * 14;
+                    const imgAspect = refImgElement.naturalWidth / refImgElement.naturalHeight;
+                    const canvasAspect = w / h;
+                    let drawW, drawH;
+                    if (imgAspect > canvasAspect) {
+                        drawH = h * scale;
+                        drawW = drawH * imgAspect;
+                    } else {
+                        drawW = w * scale;
+                        drawH = drawW / imgAspect;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = 0.72;
+                    ctx.drawImage(refImgElement, (w - drawW) / 2 + panX, (h - drawH) / 2 + panY, drawW, drawH);
+                    ctx.restore();
+                }
+
+                // 3. Volumetric golden-hour light beam sweep
+                const beamShift = Math.sin(tNorm * Math.PI * 2) * 140;
+                const beamGrad = ctx.createRadialGradient(w * 0.75 + beamShift, h * 0.22, 20, w * 0.75 + beamShift, h * 0.22, w * 0.65);
+                beamGrad.addColorStop(0, "rgba(245, 158, 11, 0.24)");
+                beamGrad.addColorStop(0.5, "rgba(217, 119, 6, 0.07)");
+                beamGrad.addColorStop(1, "rgba(9, 9, 11, 0)");
+                ctx.fillStyle = beamGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // 4. Horizon / optical depth horizon line & motion scan arc
+                const horizonY = h * 0.62 + Math.sin(tNorm * Math.PI * 2) * 12;
+                ctx.strokeStyle = "rgba(245, 158, 11, 0.22)";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(80, horizonY);
+                ctx.lineTo(w - 80, horizonY);
+                ctx.stroke();
+
+                // 5. Floating atmospheric dust / sea spray particles
+                particles.forEach(p => {
+                    const px = (p.x + p.vx * frame * 1.4) % w;
+                    const py = (p.y + p.vy * frame * 1.4 + h) % h;
+                    ctx.fillStyle = `rgba(254, 243, 199, ${p.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // 6. Letterbox cinema bars (2.39:1 widescreen feel)
+                const barH = 68;
+                ctx.fillStyle = "#050507";
+                ctx.fillRect(0, 0, w, barH);
+                ctx.fillRect(0, h - barH, w, barH);
+
+                // 7. Viewfinder telemetry & scene metadata
+                ctx.fillStyle = "#f59e0b";
+                ctx.font = "600 18px 'JetBrains Mono', monospace";
+                ctx.fillText(`CINEFORGE SHOWREEL • ${params.targetEngine.toUpperCase()} • ${params.mode.toUpperCase()}`, 80, barH + 36);
+
+                ctx.fillStyle = "rgba(244, 244, 245, 0.9)";
+                ctx.font = "500 24px 'Inter', sans-serif";
+                const clippedIdea = rawIdea.length > 76 ? rawIdea.slice(0, 76) + "..." : rawIdea;
+                ctx.fillText(clippedIdea, 80, h - barH - 46);
+
+                ctx.fillStyle = "rgba(161, 161, 170, 0.85)";
+                ctx.font = "400 15px 'JetBrains Mono', monospace";
+                const camShort = `${params.lensSpec.split(" with")[0]} | ${params.lightingStyle.split(" casting")[0].split(" with")[0]}`;
+                ctx.fillText(camShort, 80, h - barH - 18);
+
+                // Timecode counter top-right
+                const secElapsed = (frame / fps).toFixed(2).padStart(5, "0");
+                ctx.fillStyle = "#f4f4f5";
+                ctx.font = "600 18px 'JetBrains Mono', monospace";
+                ctx.textAlign = "right";
+                ctx.fillText(`TC 00:00:${secElapsed}`, w - 80, barH + 36);
+                ctx.textAlign = "left";
+            }
+
+            await new Promise((resolve) => {
+                const timer = setInterval(() => {
+                    if (frame >= totalFrames) {
+                        clearInterval(timer);
+                        resolve();
+                        return;
+                    }
+                    const tNorm = frame / totalFrames;
+                    drawFrame(tNorm);
+
+                    const pct = Math.min(100, Math.round(((frame + 1) / totalFrames) * 100));
+                    progressPct.textContent = `${pct}%`;
+                    progressBar.style.width = `${pct}%`;
+                    frame++;
+                }, frameIntervalMs);
+            });
+
+            recorder.stop();
+            await recordingDonePromise;
+
+            const finalBlob = new Blob(chunks, { type: mimeType });
+            revokePreviousObjectUrl();
+            currentVideoBlob = finalBlob;
+            currentVideoMimeType = mimeType;
+            currentVideoExtension = mimeType.includes("mp4") ? "mp4" : "webm";
+            currentVideoUrl = URL.createObjectURL(finalBlob);
+
+            const videoPlayer = document.getElementById("main-video-player");
+            videoPlayer.src = currentVideoUrl;
+            videoPlayer.load();
+            videoPlayer.play().catch(() => {});
+
+            updateVideoStatusUI({
+                origin: "local-render",
+                formatText: currentVideoExtension.toUpperCase(),
+                sizeText: formatBytes(finalBlob.size),
+                resText: `1280×720 (${durationSec}s @ ${fps}fps)`,
+                enableDownload: true
+            });
+
+            isRenderingShowreel = false;
+            renderBtn.disabled = false;
+            renderBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>Render Pratinjau Video</span>`;
+            progressLabel.textContent = "Pratinjau video lokal siap diputar & diunduh!";
+            showToast("Video showreel pratinjau berhasil dirender dan siap diunduh!", "success");
+        }
+
+        function handleVideoFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("video/")) {
+                showToast("Harap pilih file video yang valid (MP4, WEBM, MOV).", "error");
+                return;
+            }
+
+            revokePreviousObjectUrl();
+            currentVideoBlob = file;
+            currentVideoMimeType = file.type;
+            const extFromName = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "mp4";
+            currentVideoExtension = extFromName;
+            currentVideoUrl = URL.createObjectURL(file);
+
+            document.getElementById("uploaded-video-filename").textContent = `${file.name} (${formatBytes(file.size)})`;
+
+            const videoPlayer = document.getElementById("main-video-player");
+            videoPlayer.onloadedmetadata = () => {
+                updateVideoStatusUI({
+                    origin: "uploaded-file",
+                    formatText: currentVideoExtension.toUpperCase(),
+                    sizeText: formatBytes(file.size),
+                    resText: `${videoPlayer.videoWidth || "-"}×${videoPlayer.videoHeight || "-"}`,
+                    enableDownload: true
+                });
+            };
+            videoPlayer.src = currentVideoUrl;
+            videoPlayer.load();
+
+            updateVideoStatusUI({
+                origin: "uploaded-file",
+                formatText: currentVideoExtension.toUpperCase(),
+                sizeText: formatBytes(file.size),
+                resText: "Memuat metadata...",
+                enableDownload: true
+            });
+
+            showToast(`Video "${file.name}" berhasil dimuat untuk pratinjau & unduh.`, "success");
+        }
+
+        function loadVideoFromUrl() {
+            const urlInput = document.getElementById("external-video-url");
+            const rawUrl = urlInput.value.trim();
+            if (!rawUrl) {
+                showToast("Masukkan tautan URL video terlebih dahulu.", "error");
+                urlInput.focus();
+                return;
+            }
+
+            revokePreviousObjectUrl();
+            currentVideoBlob = null;
+            currentVideoUrl = rawUrl;
+            const cleanPath = rawUrl.split("?")[0].toLowerCase();
+            const matchedExt = cleanPath.match(/\.(mp4|webm|mov|ogg|m4v)$/);
+            currentVideoExtension = matchedExt ? matchedExt[1] : "mp4";
+            currentVideoMimeType = `video/${currentVideoExtension}`;
+
+            const videoPlayer = document.getElementById("main-video-player");
+            videoPlayer.onloadedmetadata = () => {
+                updateVideoStatusUI({
+                    origin: "external-url",
+                    formatText: currentVideoExtension.toUpperCase(),
+                    sizeText: "Stream / Eksternal",
+                    resText: `${videoPlayer.videoWidth || "-"}×${videoPlayer.videoHeight || "-"}`,
+                    enableDownload: true
+                });
+            };
+            videoPlayer.onerror = () => {
+                showToast("Gagal memuat video dari URL. Pastikan URL valid & mengizinkan akses media.", "error");
+            };
+            videoPlayer.src = rawUrl;
+            videoPlayer.load();
+
+            updateVideoStatusUI({
+                origin: "external-url",
+                formatText: currentVideoExtension.toUpperCase(),
+                sizeText: "Stream / Eksternal",
+                resText: "Memuat...",
+                enableDownload: true
+            });
+
+            showToast("Tautan video eksternal dimuat ke player pratinjau.", "info");
+        }
+
+        function triggerFileDownload(href, filename) {
+            const link = document.createElement("a");
+            link.href = href;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function downloadCurrentVideo() {
+            if (!currentVideoUrl || currentVideoOrigin === "none") {
+                showToast("Belum ada video yang tersedia untuk diunduh.", "error");
+                return;
+            }
+
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+            const filename = `cineforge-${currentVideoOrigin}-${timestamp}.${currentVideoExtension}`;
+
+            // If we already have a Blob/File in memory, download directly
+            if (currentVideoBlob) {
+                const blobUrl = URL.createObjectURL(currentVideoBlob);
+                triggerFileDownload(blobUrl, filename);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                showToast(`Mengunduh video (${filename})...`, "success");
+                return;
+            }
+
+            // For external URLs, try fetching as blob first so browser saves file directly; fallback to direct link
+            try {
+                showToast("Menyiapkan file video untuk diunduh...", "info");
+                const resp = await fetch(currentVideoUrl);
+                if (!resp.ok) throw new Error("Network response not ok");
+                const fetchedBlob = await resp.blob();
+                const tempUrl = URL.createObjectURL(fetchedBlob);
+                triggerFileDownload(tempUrl, filename);
+                setTimeout(() => URL.revokeObjectURL(tempUrl), 1500);
+                showToast(`Video berhasil diunduh sebagai ${filename}`, "success");
+            } catch (err) {
+                triggerFileDownload(currentVideoUrl, filename);
+                showToast("Unduhan tautan video dijalankan.", "info");
+            }
+        }
+
+        function downloadPromptPackage(format) {
+            const master = document.getElementById("out-master-prompt").innerText.trim();
+            const negative = document.getElementById("out-negative-prompt").innerText.trim();
+            const notes = document.getElementById("out-camera-notes").innerText.trim();
+            const params = collectFormParameters();
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+
+            let content = "";
+            let mime = "text/plain;charset=utf-8";
+            let filename = `cineforge-prompt-${timestamp}.txt`;
+
+            if (format === "json") {
+                const payload = {
+                    exportedAt: new Date().toISOString(),
+                    productionMode: params.mode,
+                    targetEngine: params.targetEngine,
+                    subjectCategory: params.subjectLabel,
+                    rawIdea: params.rawIdea,
+                    cinematography: {
+                        shotType: params.shotType,
+                        cameraMovement: params.cameraMovement,
+                        cameraBody: params.cameraBody,
+                        lensSpec: params.lensSpec,
+                        frameRate: params.frameRate,
+                        lightingStyle: params.lightingStyle,
+                        atmosphereFx: params.atmosphereFx
+                    },
+                    masterPrompt: master,
+                    negativePrompt: negative,
+                    cameraAndMotionNotesId: notes,
+                    videoStudioStatus: {
+                        origin: currentVideoOrigin,
+                        format: currentVideoExtension || null
+                    }
+                };
+                content = JSON.stringify(payload, null, 2);
+                mime = "application/json;charset=utf-8";
+                filename = `cineforge-prompt-${timestamp}.json`;
+            } else {
+                content = [
+                    `TARGET ENGINE : ${params.targetEngine} (${params.mode.toUpperCase()})`,
+                    `IDE ADEGAN    : ${params.rawIdea || "-"}`,
+                    "",
+                    "[MASTER PROMPT]",
+                    master,
+                    "",
+                    "[NEGATIVE PROMPT]",
+                    negative,
+                    "",
+                    "[ARAHAN KAMERA & GERAKAN]",
+                    notes
+                ].join("\n");
+            }
+
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            triggerFileDownload(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast(`Paket prompt diekspor sebagai ${filename}`, "success");
+        }
+
+        // =========================================================================
+        // LOCALSTORAGE HISTORY MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEY = "cineforge_vfx_prompt_history_v1";
+
+        function loadHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                promptHistory = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                promptHistory = [];
+            }
+            renderHistoryDrawer();
+        }
+
+        function saveCurrentToHistory(autoSilent = false) {
+            const master = document.getElementById("out-master-prompt").innerText.trim();
+            const negative = document.getElementById("out-negative-prompt").innerText.trim();
+            const notes = document.getElementById("out-camera-notes").innerText.trim();
+            const rawIdea = document.getElementById("raw-idea").value.trim();
+            const engine = document.querySelector('input[name="targetEngine"]:checked').value;
+
+            if (!master) return;
+
+            // Avoid duplicate consecutive saves
+            if (promptHistory.length > 0 && promptHistory[0].master === master) {
+                if (!autoSilent) showToast("Adegan ini sudah tersimpan di riwayat.", "info");
+                return;
+            }
+
+            const entry = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+                date: new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short" }),
+                title: rawIdea ? rawIdea.slice(0, 55) + (rawIdea.length > 55 ? "..." : "") : "Adegan Sinematik Tanpa Judul",
+                engine: engine,
+                mode: currentMode === "i2v" ? "I2V" : "T2V",
+                master,
+                negative,
+                notes
+            };
+
+            promptHistory.unshift(entry);
+            if (promptHistory.length > 40) promptHistory.pop(); // Keep latest 40 scenes
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(promptHistory));
+            } catch (e) {
+                // Storage quota fallback
+            }
+
+            renderHistoryDrawer();
+            if (!autoSilent) showToast("Adegan berhasil disimpan ke riwayat!", "success");
+        }
+
+        function renderHistoryDrawer() {
+            const container = document.getElementById("history-list-container");
+            const badge = document.getElementById("history-count-badge");
+            badge.textContent = promptHistory.length;
+
+            if (promptHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <i class="fa-solid fa-film text-3xl text-zinc-700 mb-3"></i>
+                        <p class="text-xs text-zinc-400">Belum ada riwayat adegan tersimpan.</p>
+                        <p class="text-[11px] text-zinc-600 mt-1">Setiap prompt yang Anda buat akan otomatis tersimpan di sini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = promptHistory.map(item => `
+                <div class="bg-cinema-950 border border-zinc-800 hover:border-amber-500/40 rounded-xl p-3 transition group">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-400">${item.engine}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-800 text-zinc-300">${item.mode}</span>
+                            <span class="text-[10px] text-zinc-500">${item.date}, ${item.timestamp}</span>
+                        </div>
+                        <button type="button" onclick="deleteHistoryItem(${item.id})" class="text-zinc-600 hover:text-rose-400 text-xs transition" title="Hapus">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs font-medium text-zinc-200 mb-1.5 line-clamp-1">${item.title}</p>
+                    <p class="text-[11px] text-zinc-400 line-clamp-2 mb-2.5 leading-relaxed">${item.master}</p>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="restoreHistoryItem(${item.id})" class="flex-1 py-1.5 px-2.5 rounded-lg bg-cinema-800 hover:bg-zinc-800 text-zinc-200 text-[11px] font-medium border border-zinc-700 transition">
+                            Muat ke Monitor
+                        </button>
+                        <button type="button" onclick="copyHistoryItem(${item.id})" class="py-1.5 px-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-[11px] font-medium border border-amber-500/30 transition" title="Salin Master Prompt">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function restoreHistoryItem(id) {
+            const item = promptHistory.find(x => x.id === id);
+            if (!item) return;
+            applyOutputToMonitor(item.master, item.negative, item.notes);
+            toggleHistoryDrawer();
+            showToast("Adegan dimuat kembali ke monitor.", "success");
+        }
+
+        function copyHistoryItem(id) {
+            const item = promptHistory.find(x => x.id === id);
+            if (!item) return;
+            copyTextSafe(item.master, "Master Prompt dari Riwayat");
+        }
+
+        function deleteHistoryItem(id) {
+            promptHistory = promptHistory.filter(x => x.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(promptHistory));
+            renderHistoryDrawer();
+        }
+
+        function clearAllHistory() {
+            promptHistory = [];
+            localStorage.removeItem(STORAGE_KEY);
+            renderHistoryDrawer();
+            showToast("Semua riwayat adegan dibersihkan.", "info");
+        }
+
+        function toggleHistoryDrawer() {
+            const drawer = document.getElementById("history-drawer");
+            const backdrop = document.getElementById("history-backdrop");
+            const isClosed = drawer.classList.contains("translate-x-full");
+
+            if (isClosed) {
+                drawer.classList.remove("translate-x-full");
+                backdrop.classList.remove("hidden");
+            } else {
+                drawer.classList.add("translate-x-full");
+                backdrop.classList.add("hidden");
+            }
+        }
+    </script>
+</body>
+</html>
